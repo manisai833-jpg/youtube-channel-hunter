@@ -66,6 +66,12 @@ pip install -r requirements.txt
 touch .env
 ```
 
+On Windows Command Prompt, use:
+
+```bat
+type nul > .env
+```
+
 5. Add your API key to `.env`
 
 ```env
