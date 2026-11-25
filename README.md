@@ -48,9 +48,10 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-On Windows Command Prompt, activate it with:
+On Windows Command Prompt, create and activate it with:
 
 ```bat
+python -m venv venv
 venv\Scripts\activate.bat
 ```
 
