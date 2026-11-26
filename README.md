@@ -61,16 +61,16 @@ venv\Scripts\activate.bat
 pip install -r requirements.txt
 ```
 
-4. Create a `.env` file
+4. Create `.env` from the included template
 
 ```bash
-touch .env
+cp .env.example .env
 ```
 
 On Windows Command Prompt, use:
 
 ```bat
-type nul > .env
+copy .env.example .env
 ```
 
 5. Add your API key to `.env`
