@@ -153,36 +153,38 @@ def search_channel(
                 latest_video_title = None
                 latest_video_published_at = None
 
-                latest_video_request = youtube.search().list(
-                    part="snippet",
-                    channelId=channel_id,
-                    order="date",
-                    type="video",
-                    maxResults=1
-                )
-                latest_video_response = latest_video_request.execute()
+                if video_count > 0:
+                    latest_video_request = youtube.search().list(
+                        part="snippet",
+                        channelId=channel_id,
+                        order="date",
+                        type="video",
+                        maxResults=1
+                    )
+                    latest_video_response = latest_video_request.execute()
 
-                latest_video_items = (
-                    latest_video_response.get("items")
-                    if isinstance(latest_video_response, dict)
-                    else None
-                )
+                    latest_video_items = (
+                        latest_video_response.get("items")
+                        if isinstance(latest_video_response, dict)
+                        else None
+                    )
 
-                if isinstance(latest_video_items, list) and latest_video_items:
-                    latest_video = latest_video_items[0]
+                    if isinstance(latest_video_items, list) and latest_video_items:
+                        latest_video = latest_video_items[0]
 
-                    if isinstance(latest_video, dict):
-                        latest_video_snippet = latest_video.get("snippet")
+                        if isinstance(latest_video, dict):
+                            latest_video_snippet = latest_video.get("snippet")
 
-                        if isinstance(latest_video_snippet, dict):
-                            latest_video_title = latest_video_snippet.get("title")
-                            latest_video_published_at = latest_video_snippet.get("publishedAt")
+                            if isinstance(latest_video_snippet, dict):
+                                latest_video_title = latest_video_snippet.get("title")
+                                latest_video_published_at = latest_video_snippet.get("publishedAt")
 
-                            if not isinstance(latest_video_title, str):
-                                latest_video_title = None
+                                if not isinstance(latest_video_title, str):
+                                    latest_video_title = None
 
-                            if not isinstance(latest_video_published_at, str):
-                                latest_video_published_at = None
+                                if not isinstance(latest_video_published_at, str):
+                                    latest_video_published_at = None
+
 
                 published_dt = None
 
