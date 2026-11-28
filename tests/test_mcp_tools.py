@@ -115,6 +115,18 @@ class SearchYouTubeTests(unittest.TestCase):
         )
 
     @patch("mcp.tools.httpx.get")
+    def test_uses_default_limit(self, mock_get):
+        response = Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {"channels": []}
+        mock_get.return_value = response
+
+        result = search_youtube("test")
+
+        self.assertEqual(result, {"channels": []})
+        self.assertEqual(mock_get.call_args.kwargs["params"]["limit"], 5)
+
+    @patch("mcp.tools.httpx.get")
     def test_rejects_non_object_json_response(self, mock_get):
         response = Mock()
         response.raise_for_status.return_value = None
