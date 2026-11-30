@@ -110,6 +110,10 @@ class SearchYouTubeTests(unittest.TestCase):
 
         self.assertEqual(result, {"channels": []})
         self.assertEqual(
+            mock_get.call_args.args[0],
+            "https://youtube-channel-hunter.onrender.com/search",
+        )
+        self.assertEqual(
             mock_get.call_args.kwargs["params"],
             {"channel": "test channel", "limit": 5},
         )
