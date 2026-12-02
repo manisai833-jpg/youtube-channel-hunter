@@ -109,6 +109,7 @@ class SearchYouTubeTests(unittest.TestCase):
         result = search_youtube("  test channel  ", limit=5)
 
         self.assertEqual(result, {"channels": []})
+        response.raise_for_status.assert_called_once_with()
         self.assertEqual(
             mock_get.call_args.args[0],
             "https://youtube-channel-hunter.onrender.com/search",
