@@ -270,6 +270,21 @@ class SearchYouTubeTests(unittest.TestCase):
             },
         )
 
+    @patch("mcp.tools.httpx.get")
+    def test_reports_fallback_for_empty_connection_error(self, mock_get):
+        request = httpx.Request("GET", "https://example.test")
+        mock_get.side_effect = httpx.ConnectError("", request=request)
+
+        result = search_youtube("test", limit=5)
+
+        self.assertEqual(
+            result,
+            {
+                "success": False,
+                "error": "Unable to connect to YouTube API.",
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

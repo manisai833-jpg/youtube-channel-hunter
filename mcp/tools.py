@@ -58,7 +58,7 @@ def search_youtube(channel: str, limit: int = 5) -> dict:
     except httpx.RequestError as exc:
         return {
             "success": False,
-            "error": str(exc),
+            "error": str(exc) or "Unable to connect to YouTube API.",
         }
     except ValueError:
         return {
