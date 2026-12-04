@@ -48,7 +48,7 @@ def search_youtube(channel: str, limit: int = 5) -> dict:
             error = error_data.get("detail") or error_data.get("error")
         return {
             "success": False,
-            "error": error or str(exc),
+            "error": error or str(exc) or "YouTube API returned an HTTP error.",
         }
     except httpx.TimeoutException:
         return {
