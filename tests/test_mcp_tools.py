@@ -238,6 +238,28 @@ class SearchYouTubeTests(unittest.TestCase):
         )
 
     @patch("mcp.tools.httpx.get")
+    def test_ignores_non_string_api_error_detail(self, mock_get):
+        request = httpx.Request("GET", "https://example.test")
+        response = Mock()
+        response.json.return_value = {"detail": [{"msg": "invalid request"}]}
+        response.raise_for_status.side_effect = httpx.HTTPStatusError(
+            "validation error",
+            request=request,
+            response=response,
+        )
+        mock_get.return_value = response
+
+        result = search_youtube("test", limit=5)
+
+        self.assertEqual(
+            result,
+            {
+                "success": False,
+                "error": "validation error",
+            },
+        )
+
+    @patch("mcp.tools.httpx.get")
     def test_reports_fallback_for_empty_http_error(self, mock_get):
         request = httpx.Request("GET", "https://example.test")
         response = Mock()
