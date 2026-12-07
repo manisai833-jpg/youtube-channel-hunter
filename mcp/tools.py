@@ -45,11 +45,11 @@ def search_youtube(channel: str, limit: int = 5) -> dict:
             error_data = {}
         error = None
         if isinstance(error_data, dict):
-            error = error_data.get("detail") or error_data.get("error")
-        if isinstance(error, str):
-            error = error.strip() or None
-        else:
-            error = None
+            for key in ("detail", "error"):
+                candidate = error_data.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    error = candidate.strip()
+                    break
         return {
             "success": False,
             "error": error or str(exc) or "YouTube API returned an HTTP error.",
