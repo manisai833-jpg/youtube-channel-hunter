@@ -125,6 +125,14 @@ It exposes `search_youtube(channel, limit=5)`. Queries are trimmed and
 validated locally, and `limit` must be between 1 and 50 before a request is
 sent to the deployed API.
 
+## Tests
+
+Run the MCP regression suite from the repository root:
+
+```bash
+python -m unittest tests/test_mcp_tools.py
+```
+
 ## Error Handling
 
 The API returns friendly JSON messages when external failures occur, instead of crashing.
