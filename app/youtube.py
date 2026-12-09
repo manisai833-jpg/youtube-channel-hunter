@@ -436,6 +436,15 @@ def search_channel(
                 }
             )
 
+        if status_code == 400:
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "success": False,
+                    "error": "Invalid YouTube API key. Please verify YOUTUBE_API_KEY in your .env file."
+                }
+            )
+
         if status_code == 403:
             return JSONResponse(
                 status_code=403,
