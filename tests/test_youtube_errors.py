@@ -1,0 +1,35 @@
+import json
+import unittest
+from unittest.mock import Mock, patch
+
+from googleapiclient.errors import HttpError
+
+from app.youtube import search_channel
+
+
+class YouTubeErrorTests(unittest.TestCase):
+    @patch("app.youtube.get_youtube")
+    def test_reports_invalid_api_key(self, mock_get_youtube):
+        response_meta = Mock(status=400, reason="Bad Request")
+        mock_get_youtube.side_effect = HttpError(
+            response_meta,
+            b'{"error":{"message":"API key not valid."}}',
+        )
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "Invalid YouTube API key. "
+                    "Please verify YOUTUBE_API_KEY in your .env file."
+                ),
+            },
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
