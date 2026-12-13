@@ -127,10 +127,10 @@ sent to the deployed API.
 
 ## Tests
 
-Run the MCP regression suite from the repository root:
+Run the full regression suite from the repository root:
 
 ```bash
-python -m unittest tests/test_mcp_tools.py
+python -m unittest discover -s tests
 ```
 
 ## Error Handling
