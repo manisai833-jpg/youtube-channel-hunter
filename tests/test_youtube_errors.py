@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 from googleapiclient.errors import HttpError
 
-from app.youtube import search_channel
+from app.youtube import YouTubeConfigurationError, search_channel
 
 
 class YouTubeErrorTests(unittest.TestCase):
@@ -28,6 +28,23 @@ class YouTubeErrorTests(unittest.TestCase):
                     "Please verify YOUTUBE_API_KEY in your .env file."
                 ),
             },
+        )
+
+
+    @patch("app.youtube.get_youtube")
+    def test_reports_missing_api_key(self, mock_get_youtube):
+        message = (
+            "YOUTUBE_API_KEY is not set. "
+            "Copy .env.example to .env and add your key."
+        )
+        mock_get_youtube.side_effect = YouTubeConfigurationError(message)
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            json.loads(response.body),
+            {"success": False, "error": message},
         )
 
 
