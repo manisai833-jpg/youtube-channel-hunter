@@ -47,6 +47,25 @@ class YouTubeErrorTests(unittest.TestCase):
             {"success": False, "error": message},
         )
 
+    @patch("app.youtube.get_youtube")
+    def test_reports_quota_exhaustion(self, mock_get_youtube):
+        response_meta = Mock(status=429, reason="Too Many Requests")
+        mock_get_youtube.side_effect = HttpError(response_meta, b"{}")
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "YouTube API quota exceeded. Please try again later "
+                    "or use another API key."
+                ),
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
