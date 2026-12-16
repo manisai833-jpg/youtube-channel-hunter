@@ -66,6 +66,25 @@ class YouTubeErrorTests(unittest.TestCase):
             },
         )
 
+    @patch("app.youtube.get_youtube")
+    def test_reports_forbidden_api_access(self, mock_get_youtube):
+        response_meta = Mock(status=403, reason="Forbidden")
+        mock_get_youtube.side_effect = HttpError(response_meta, b"{}")
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "YouTube API access was forbidden or its quota was "
+                    "exceeded. Please verify your API key and quota."
+                ),
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
