@@ -103,6 +103,24 @@ class YouTubeErrorTests(unittest.TestCase):
             },
         )
 
+    @patch("app.youtube.get_youtube")
+    def test_reports_unexpected_error_safely(self, mock_get_youtube):
+        mock_get_youtube.side_effect = RuntimeError("internal detail")
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "Unexpected error occurred while processing the request. "
+                    "Please try again later."
+                ),
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
