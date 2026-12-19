@@ -121,6 +121,25 @@ class YouTubeErrorTests(unittest.TestCase):
             },
         )
 
+    @patch("app.youtube.get_youtube")
+    def test_reports_upstream_server_error(self, mock_get_youtube):
+        response_meta = Mock(status=500, reason="Server Error")
+        mock_get_youtube.side_effect = HttpError(response_meta, b"{}")
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "YouTube API request failed with status 500. "
+                    "Please try again later."
+                ),
+            },
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
