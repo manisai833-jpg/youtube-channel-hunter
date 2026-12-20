@@ -141,5 +141,25 @@ class YouTubeErrorTests(unittest.TestCase):
         )
 
 
+    @patch("app.youtube.get_youtube")
+    def test_reports_unknown_http_status(self, mock_get_youtube):
+        response_meta = Mock(status=None, reason="Unknown")
+        mock_get_youtube.side_effect = HttpError(response_meta, b"{}")
+
+        response = search_channel("test")
+
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(
+            json.loads(response.body),
+            {
+                "success": False,
+                "error": (
+                    "YouTube API request failed with status unknown. "
+                    "Please try again later."
+                ),
+            },
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
