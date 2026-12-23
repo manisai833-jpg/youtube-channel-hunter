@@ -37,5 +37,16 @@ class SearchValidationTests(unittest.TestCase):
         mock_search_channel.assert_not_called()
 
 
+    def test_rejects_invalid_country_before_youtube_request(self):
+        with patch("app.main.search_channel") as mock_search_channel:
+            response = TestClient(app).get(
+                "/search",
+                params={"channel": "test", "country": "USA"},
+            )
+
+        self.assertEqual(response.status_code, 422)
+        mock_search_channel.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
