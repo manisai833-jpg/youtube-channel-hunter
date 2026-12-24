@@ -47,6 +47,27 @@ class SearchValidationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         mock_search_channel.assert_not_called()
 
+    def test_forwards_valid_search_filters_and_trims_channel(self):
+        result = {"total_results": 0, "returned_results": 0, "channels": []}
+        with patch("app.main.search_channel", return_value=result) as search:
+            response = TestClient(app).get(
+                "/search",
+                params={
+                    "channel": "  animation  ",
+                    "min_subs": 1000,
+                    "max_subs": 10000,
+                    "sort": "views_desc",
+                    "limit": 5,
+                    "country": "IN",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), result)
+        search.assert_called_once_with(
+            "animation", 1000, 10000, "views_desc", 5, "IN"
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
