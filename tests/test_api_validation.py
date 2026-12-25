@@ -68,6 +68,19 @@ class SearchValidationTests(unittest.TestCase):
             "animation", 1000, 10000, "views_desc", 5, "IN"
         )
 
+    def test_rejects_out_of_range_limits_before_youtube_request(self):
+        with TestClient(app) as client:
+            for limit in (0, 51):
+                with self.subTest(limit=limit):
+                    with patch("app.main.search_channel") as search:
+                        response = client.get(
+                            "/search", params={"channel": "animation", "limit": limit}
+                        )
+
+                    self.assertEqual(response.status_code, 422)
+                    self.assertEqual(response.json()["detail"][0]["loc"], ["query", "limit"])
+                    search.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
