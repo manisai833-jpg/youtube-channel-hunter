@@ -81,6 +81,16 @@ class SearchValidationTests(unittest.TestCase):
                     self.assertEqual(response.json()["detail"][0]["loc"], ["query", "limit"])
                     search.assert_not_called()
 
+    def test_uses_search_defaults_when_filters_are_omitted(self):
+        with TestClient(app) as client:
+            with patch("app.main.search_channel", return_value={}) as search:
+                response = client.get("/search", params={"channel": "animation"})
+
+        self.assertEqual(response.status_code, 200)
+        search.assert_called_once_with(
+            "animation", 0, 999999999999, "subscribers_desc", 25, None
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
