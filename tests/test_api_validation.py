@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
 
+from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -90,6 +91,16 @@ class SearchValidationTests(unittest.TestCase):
         search.assert_called_once_with(
             "animation", 0, 999999999999, "subscribers_desc", 25, None
         )
+
+    def test_preserves_quota_error_status_and_body(self):
+        payload = {"success": False, "error": "YouTube API quota exceeded."}
+        quota_error = JSONResponse(status_code=429, content=payload)
+        with TestClient(app) as client:
+            with patch("app.main.search_channel", return_value=quota_error):
+                response = client.get("/search", params={"channel": "animation"})
+
+        self.assertEqual(response.status_code, 429)
+        self.assertEqual(response.json(), payload)
 
 
 if __name__ == "__main__":
