@@ -102,6 +102,18 @@ class SearchValidationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 429)
         self.assertEqual(response.json(), payload)
 
+    def test_rejects_unsupported_sort_before_youtube_request(self):
+        with TestClient(app) as client:
+            with patch("app.main.search_channel") as search:
+                response = client.get(
+                    "/search",
+                    params={"channel": "animation", "sort": "views"},
+                )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"][0]["loc"], ["query", "sort"])
+        search.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
