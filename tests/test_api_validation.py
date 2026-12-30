@@ -123,6 +123,21 @@ class SearchValidationTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"][0]["loc"], ["query", "channel"])
         search.assert_not_called()
 
+    def test_enforces_channel_length_limit_before_youtube_request(self):
+        with TestClient(app) as client:
+            with patch("app.main.search_channel", return_value={}) as search:
+                accepted = client.get("/search", params={"channel": "a" * 100})
+                self.assertEqual(accepted.status_code, 200)
+                search.assert_called_once()
+
+                search.reset_mock()
+                rejected = client.get("/search", params={"channel": "a" * 101})
+                self.assertEqual(rejected.status_code, 422)
+                self.assertEqual(
+                    rejected.json()["detail"][0]["loc"], ["query", "channel"]
+                )
+                search.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
