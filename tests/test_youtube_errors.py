@@ -160,6 +160,15 @@ class YouTubeErrorTests(unittest.TestCase):
             },
         )
 
+    def test_blank_api_key_does_not_initialize_client(self):
+        with patch.multiple("app.youtube", YOUTUBE_API_KEY="   ", _youtube=None):
+            with patch("app.youtube.build") as build_client:
+                response = search_channel("animation")
+
+        self.assertEqual(response.status_code, 503)
+        self.assertIn("YOUTUBE_API_KEY is not set", json.loads(response.body)["error"])
+        build_client.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
