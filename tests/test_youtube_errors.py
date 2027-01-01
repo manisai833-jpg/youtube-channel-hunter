@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 
 from googleapiclient.errors import HttpError
 
-from app.youtube import YouTubeConfigurationError, search_channel
+from app.youtube import YouTubeConfigurationError, get_youtube, search_channel
 
 
 class YouTubeErrorTests(unittest.TestCase):
@@ -168,6 +168,14 @@ class YouTubeErrorTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertIn("YOUTUBE_API_KEY is not set", json.loads(response.body)["error"])
         build_client.assert_not_called()
+
+    def test_reuses_client_initialized_with_trimmed_key(self):
+        with patch.multiple("app.youtube", YOUTUBE_API_KEY=" test-key ", _youtube=None):
+            with patch("app.youtube.build") as build_client:
+                self.assertIs(get_youtube(), build_client.return_value)
+                self.assertIs(get_youtube(), build_client.return_value)
+
+        build_client.assert_called_once_with("youtube", "v3", developerKey="test-key")
 
 
 if __name__ == "__main__":
