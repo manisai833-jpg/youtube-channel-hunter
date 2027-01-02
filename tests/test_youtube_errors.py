@@ -177,6 +177,20 @@ class YouTubeErrorTests(unittest.TestCase):
 
         build_client.assert_called_once_with("youtube", "v3", developerKey="test-key")
 
+    def test_retries_client_initialization_after_failure(self):
+        client = object()
+        with patch.multiple("app.youtube", YOUTUBE_API_KEY="test-key", _youtube=None):
+            with patch(
+                "app.youtube.build", side_effect=[OSError("temporary failure"), client]
+            ) as build_client:
+                with self.assertRaises(OSError):
+                    get_youtube()
+
+                self.assertIs(get_youtube(), client)
+                self.assertIs(get_youtube(), client)
+
+        self.assertEqual(build_client.call_count, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
